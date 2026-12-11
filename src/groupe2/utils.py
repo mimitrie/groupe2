@@ -137,18 +137,6 @@ def calculate_statistics(
     group_columns: list[str] | None = None,
     statistics: list[str] | None = None,
 ) -> pd.DataFrame:
-    """
-    Calculate descriptive statistics on a numerical column.
-
-    Args:
-        df: Dataset to analyze.
-        value_column: Numerical column to analyze.
-        group_columns: Columns used to group the data.
-        statistics: Statistics to calculate.
-
-    Returns:
-        DataFrame containing the requested statistics.
-    """
 
     if value_column not in df.columns:
         raise ValueError(f"Column '{value_column}' not found.")
@@ -186,7 +174,19 @@ def calculate_statistics(
     if group_columns:
         return df.groupby(group_columns)[value_column].agg(statistics).reset_index()
 
-    if group_columns:
-        return df.groupby(group_columns)[value_column].agg(statistics).reset_index()
+    series = df[value_column]
 
-    return df[value_column].agg(statistics).to_frame().T
+    functions = {
+        "count": series.count,
+        "mean": series.mean,
+        "median": series.median,
+        "min": series.min,
+        "max": series.max,
+        "std": series.std,
+        "var": series.var,
+        "sum": series.sum,
+        "first": lambda: series.iloc[0],
+        "last": lambda: series.iloc[-1],
+    }
+
+    return pd.DataFrame([{stat: functions[stat]() for stat in statistics}])
