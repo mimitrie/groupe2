@@ -1,7 +1,6 @@
 import pandas as pd
 from pathlib import Path
 
-CHEMIN = Path("data")
 DEFAULT_DATE_FORMAT = "%Y-%m-%d"
 DEFAULT_DUPLICATE_KEEP = "first"
 
